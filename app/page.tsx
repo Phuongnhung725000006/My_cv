@@ -1,36 +1,23 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { isSignedIn, signOut } from "./lib/auth";
 
 export default function Home() {
-  return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-100 px-6 py-12">
-      <div className="w-full max-w-xl rounded-2xl bg-white p-8 shadow-lg ring-1 ring-slate-200">
-        <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-blue-600">
-          Thông tin cá nhân
-        </p>
+  const [signedIn, setSignedIn] = useState(false);
 
-        <h1 className="mb-6 text-3xl font-bold text-slate-900">Bài tập buổi 1</h1>
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      setSignedIn(isSignedIn());
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
+  function handleSignOut() { signOut(); setSignedIn(false); }
 
-        <div className="space-y-4 text-lg text-slate-700">
-          <p>
-            <span className="font-semibold text-slate-900">Họ tên:</span> Nguyễn Phương Nhung
-          </p>
-          <p>
-            <span className="font-semibold text-slate-900">MSSV:</span> 725000006
-          </p>
-          <p>
-            <span className="font-semibold text-slate-900">Lớp:</span> 25CT712
-          </p>
-        </div>
-
-        <div className="mt-8">
-          <Link
-            href="/profile"
-            className="inline-flex items-center rounded-full bg-blue-600 px-5 py-3 text-sm font-medium text-white transition hover:bg-blue-700"
-          >
-            Xem trang cấp 2
-          </Link>
-        </div>
-      </div>
-    </main>
-  );
+  return <main className="site-shell">
+    <nav className="topbar"><Link href="/" className="brand"><span className="brand-mark">S</span> Student<span>Hub</span></Link><div className="nav-actions">{signedIn ? <><Link href="/profile" className="nav-link">Hồ sơ</Link><button onClick={handleSignOut} className="button button-quiet">Đăng xuất</button></> : <><Link href="/login" className="nav-link">Đăng nhập</Link><Link href="/register" className="button button-primary">Tạo tài khoản</Link></>}</div></nav>
+    <section className="hero"><div className="hero-copy"><p className="eyebrow">Không gian tài khoản</p><h1>Một nơi đơn giản<br /><em>để bắt đầu</em> hôm nay.</h1><p className="hero-text">Đăng nhập để tiếp tục hoặc tạo tài khoản mới trong vài bước nhanh chóng.</p><div className="hero-actions"><Link href={signedIn ? "/profile" : "/register"} className="button button-primary button-large">{signedIn ? "Mở tài khoản" : "Bắt đầu ngay"}<span>→</span></Link>{!signedIn && <Link href="/login" className="text-link">Tôi đã có tài khoản <span>↗</span></Link>}</div></div><div className="hero-panel"><div className="panel-image" aria-hidden="true" /><div className="panel-label">Tài khoản của bạn <span className="status-dot">Sẵn sàng</span></div><div className="feature-icon">✓</div><h2>Mọi thứ trong tầm tay.</h2><p>Trải nghiệm gọn gàng, riêng tư và dễ sử dụng mỗi ngày.</p><div className="feature-list"><div><span>01</span><strong>Đăng nhập nhanh chóng</strong></div><div><span>02</span><strong>Thông tin luôn được cập nhật</strong></div><div><span>03</span><strong>Quản lý dễ dàng</strong></div></div></div></section>
+    <footer className="footer"><span>© 2026 StudentHub</span><span>Đơn giản hóa việc quản lý hồ sơ sinh viên</span></footer>
+  </main>;
 }

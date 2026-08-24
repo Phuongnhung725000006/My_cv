@@ -1,36 +1,18 @@
+"use client";
+
 import Link from "next/link";
+import { FormEvent, useEffect, useState } from "react";
+import { getStoredUser, isSignedIn, saveUser, signOut, type UserProfile } from "../lib/auth";
+
+const emptyUser: UserProfile = { fullName: "", studentId: "", className: "", email: "", phone: "", bio: "", password: "" };
 
 export default function ProfilePage() {
-  return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 px-6 py-12">
-      <div className="w-full max-w-xl rounded-2xl bg-white p-8 shadow-lg ring-1 ring-slate-200">
-        <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-violet-600">
-          Trang cấp 2
-        </p>
-
-        <h1 className="mb-6 text-3xl font-bold text-slate-900">Thông tin của tôi</h1>
-
-        <div className="space-y-4 text-lg text-slate-700">
-          <p>
-            <span className="font-semibold text-slate-900">Họ tên:</span> Nguyễn Phương Nhung
-          </p>
-          <p>
-            <span className="font-semibold text-slate-900">MSSV:</span> 725000006
-          </p>
-          <p>
-            <span className="font-semibold text-slate-900">Lớp:</span> 25CT712
-          </p>
-        </div>
-
-        <div className="mt-8">
-          <Link
-            href="/"
-            className="inline-flex items-center rounded-full border border-slate-300 px-5 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-100"
-          >
-            Quay lại trang chủ
-          </Link>
-        </div>
-      </div>
-    </main>
-  );
+  const [user, setUser] = useState<UserProfile>(emptyUser); const [saved, setSaved] = useState(false); const [ready, setReady] = useState(false);
+  useEffect(() => { const frame = window.requestAnimationFrame(() => { setUser(getStoredUser() || emptyUser); setReady(true); }); return () => window.cancelAnimationFrame(frame); }, []);
+  function handleSubmit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); saveUser(user); setSaved(true); window.setTimeout(() => setSaved(false), 2500); }
+  if (!ready) return <main className="auth-shell"><div className="loading">Đang tải hồ sơ...</div></main>;
+  if (!isSignedIn()) return <main className="auth-shell"><div className="auth-card centered"><p className="eyebrow">Khu vực riêng tư</p><h1>Cần đăng nhập</h1><p className="muted">Đăng nhập để xem và cập nhật hồ sơ của bạn.</p><Link href="/login" className="button button-primary button-full">Đi đến đăng nhập</Link></div></main>;
+  return <main className="profile-shell"><nav className="topbar"><Link href="/" className="brand"><span className="brand-mark">S</span> Student<span>Hub</span></Link><button onClick={() => { signOut(); window.location.href = "/"; }} className="button button-quiet">Đăng xuất</button></nav><section className="profile-content"><div className="profile-heading"><div><p className="eyebrow">Tài khoản của tôi</p><h1>Thông tin cá nhân</h1><p className="muted">Giữ thông tin của bạn luôn chính xác và cập nhật.</p></div><div className="profile-avatar">{user.fullName.charAt(0).toUpperCase() || "N"}</div></div><form className="profile-form" onSubmit={handleSubmit}><div className="form-section"><h2>Thông tin cơ bản</h2><p className="section-note">Những thông tin dùng để nhận diện hồ sơ của bạn.</p><div className="form-grid"><Field label="Họ và tên" value={user.fullName} onChange={value => setUser({ ...user, fullName: value })} required /><Field label="Mã số sinh viên" value={user.studentId} onChange={value => setUser({ ...user, studentId: value })} required /><Field label="Lớp" value={user.className} onChange={value => setUser({ ...user, className: value })} required /><Field label="Số điện thoại" value={user.phone} onChange={value => setUser({ ...user, phone: value })} type="tel" /></div></div><div className="form-section"><h2>Liên hệ</h2><p className="section-note">Email được dùng cho việc đăng nhập tài khoản.</p><Field label="Email" value={user.email} onChange={value => setUser({ ...user, email: value })} type="email" required /><label className="field-label">Giới thiệu ngắn<textarea value={user.bio} onChange={event => setUser({ ...user, bio: event.target.value })} placeholder="Một vài dòng về bạn..." rows={4} /></label></div><div className="form-footer"><span className={saved ? "save-message visible" : "save-message"}>{saved ? "✓ Đã lưu thay đổi" : ""}</span><button type="submit" className="button button-primary">Lưu thông tin</button></div></form></section></main>;
 }
+
+function Field({ label, value, onChange, type = "text", required = false }: { label: string; value: string; onChange: (value: string) => void; type?: string; required?: boolean }) { return <label className="field-label">{label}<input type={type} value={value} onChange={event => onChange(event.target.value)} required={required} /></label>; }
